@@ -9,7 +9,7 @@
 // that carries the user's id, and the policies only let that role see rows with that id.
 import { sql } from 'bun'
 
-const APPS = new Set(['chess', 'math', 'ml', 'trading'])
+const APPS = new Set(['chess', 'math', 'ml', 'trading', 'jobprep'])
 const ORIGINS = new Set((Bun.env.ALLOWED_ORIGINS ?? 'https://faranz.com,https://www.faranz.com').split(',').map(o => o.trim()))
 const CLIENT_ID = Bun.env.GOOGLE_CLIENT_ID ?? ''
 const SESSION_DAYS = 90

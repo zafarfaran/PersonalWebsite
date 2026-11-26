@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Interview prep tracker: Metaview, Member of Product Staff (Engineer). Practical coding without AI, agent-assisted building, product system design, and the stories to tell." />
+    <title>Job Prep | Metaview</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script src="/account.js" data-app="jobprep" data-key="job-prep:v1" defer></script>
+    <style>
+      :root {
+        --bg: #0e1014;
+        --panel: #14161b;
+        --panel2: #1a1d23;
+        --border: #2c313a;
+        --text: #d7dae0;
+        --dim: #8b93a1;
+        --accent: #7cc4ff;
+        --accent2: #9ee493;
+        --warn: #f5c26b;
+        --red: #f38b8b;
+      }
+      * { box-sizing: border-box; }
+      html { background: var(--bg); }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.6 'JetBrains Mono', ui-monospace, monospace; }
+      a { color: var(--accent); }
+      code { background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 12.5px; }
+      pre { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 28px 16px 120px; }
+      header h1 { margin: 0 0 4px; font-size: 22px; }
+      header .sub { color: var(--dim); margin: 0; }
+      .prompt { color: var(--accent2); }
+      .top { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; margin: 22px 0 10px; }
+      .bar { height: 8px; background: var(--panel2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+      .bar > i { display: block; height: 100%; background: var(--accent2); width: 0; transition: width .25s; }
+      .stat { color: var(--dim); font-size: 12px; margin-top: 6px; }
+      .date { display: grid; gap: 4px; text-align: right; font-size: 12px; color: var(--dim); }
+      .date input { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font: inherit; color-scheme: dark; }
+      .count { color: var(--warn); font-weight: 700; font-size: 13px; }
+      .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 22px; }
+      .filters button { background: var(--panel); color: var(--dim); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+      .filters button.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+      section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin: 0 0 16px; }
+      section.card > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; grid-template-columns: 1fr 120px; gap: 12px; align-items: center; }
+      section.card > summary::-webkit-details-marker { display: none; }
+      .card h2 { margin: 0; font-size: 16px; }
+      .card h2 .n { color: var(--dim); font-weight: 400; margin-right: 6px; }
+      .card .why { color: var(--dim); font-size: 12.5px; margin: 2px 0 0; }
+      .card .meter { font-size: 12px; color: var(--dim); text-align: right; }
+      .card .meter .bar { margin-top: 4px; }
+      .body { padding: 0 16px 16px; border-top: 1px solid var(--border); }
+      .intro { color: var(--text); font-size: 13px; margin: 12px 0; }
+      .intro ul { padding-left: 18px; margin: 6px 0; }
+      .item { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+      .item:last-of-type { border-bottom: 0; }
+      .item input[type=checkbox] { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--accent2); cursor: pointer; }
+      .item .t { cursor: pointer; }
+      .item.done .t { color: var(--dim); text-decoration: line-through; text-decoration-color: #4b5563; }
+      .tag { display: inline-block; font-size: 10.5px; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; margin-left: 6px; color: var(--dim); vertical-align: 1px; }
+      .tag.p0 { color: var(--red); border-color: #5a2f33; }
+      .tag.p1 { color: var(--warn); border-color: #5a4a2a; }
+      .tag.p2 { color: var(--dim); }
+      .tag.time { color: var(--accent); border-color: #24435c; }
+      .item details { margin-top: 4px; }
+      .item details > summary { color: var(--accent); font-size: 12px; cursor: pointer; width: max-content; }
+      .item .d { font-size: 13px; color: var(--text); margin: 6px 0 0; padding: 8px 12px; background: var(--panel2); border-left: 2px solid var(--border); border-radius: 0 6px 6px 0; }
+      .item .d ul, .item .d ol { padding-left: 18px; margin: 4px 0; }
+      .item .d p { margin: 4px 0; }
+      .conf { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 1px; }
+      .conf button { width: 18px; height: 14px; border: 1px solid var(--border); background: var(--panel2); border-radius: 3px; padding: 0; cursor: pointer; }
+      .conf button.on { background: var(--warn); border-color: var(--warn); }
+      .notes { margin-top: 12px; }
+      .notes label { color: var(--dim); font-size: 12px; }
+      textarea { width: 100%; min-height: 80px; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font: inherit; font-size: 13px; resize: vertical; }
+      .hidden { display: none !important; }
+      .src { color: var(--dim); font-size: 12px; }
+      .src li { margin: 2px 0; }
+      .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+      .actions button { background: none; border: 0; color: var(--dim); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
+      .actions button:hover { color: var(--red); }
+      @media (max-width: 640px) {
+        .top { grid-template-columns: 1fr; }
+        .date { text-align: left; }
+        section.card > summary { grid-template-columns: 1fr; }
+        .card .meter { text-align: left; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <p class="prompt">faran@faranz:~$ job-prep metaview</p>
+        <h1>Metaview: Member of Product Staff, Engineer</h1>
+        <p class="sub">No LeetCode. Practical coding (one round without AI), building with agents, and product system design for AI recruiting software.</p>
+      </header>
+
+      <div class="top">
+        <div>
+          <div class="bar"><i id="totalBar"></i></div>
+          <div class="stat" id="totalStat"></div>
+        </div>
+        <div class="date">
+          <label for="when">Interview date</label>
+          <input id="when" type="date" />
+          <span class="count" id="countdown"></span>
+        </div>
+      </div>
+
+      <div class="filters" id="filters">
+        <button data-f="all" class="on">All</button>
+        <button data-f="p0">P0 only (short on time)</button>
+        <button data-f="todo">Not done</button>
+        <button data-f="shaky">Low confidence</button>
+      </div>
+
+      <main id="plan"></main>
+
+      <section class="card" open>
+        <details open>
+          <summary style="padding:14px 16px;cursor:pointer;list-style:none"><h2 style="margin:0;font-size:16px">Sources and what is confirmed</h2></summary>
+          <div class="body">
+            <div class="intro">
+              <p><b>Confirmed by Metaview:</b> "Our process is fast and direct. It is not unusual to hear back the same day." "We assess both sides of the craft: how well you direct agents and how well you reason, code, and debug on your own. One interview exercise is completed without AI." Levelled on demonstrated scope (mid-level or staff+). Stack: React, TypeScript, Python, AWS, Postgres, S3.</p>
+              <p><b>From candidate reports (small sample):</b> intro call with the CTO about background and motivation; a technical round that was explicitly not LeetCode, working with JSON in a real-world scenario; a system design round; one rejected candidate was quizzed on the stack they had used. Some reports describe the whole process taking about three days.</p>
+              <p><b>Inferred, not confirmed:</b> the exact order and number of rounds. Ask the recruiter for the loop, the length of each round, and whether the AI-assisted exercise uses your own tools and editor.</p>
+            </div>
+            <ul class="src">
+              <li><a href="https://www.metaview.ai/careers" target="_blank" rel="noopener">Metaview careers: principles and open roles</a></li>
+              <li><a href="https://talent.seedcamp.com/companies/metaview/jobs/92576821-software-engineer-product" target="_blank" rel="noopener">Software Engineer, Product (Member of Product Staff, Engineer): full posting</a></li>
+              <li><a href="https://jobs.ashbyhq.com/metaview/c2fbb41a-9853-4226-a152-5cab0c1afca0" target="_blank" rel="noopener">Member of Product Staff, Engineer (London) on Ashby</a></li>
+              <li><a href="https://www.glassdoor.co.uk/Interview/Metaview-Interview-E3104864-RVW101142139.htm" target="_blank" rel="noopener">Glassdoor: Product Engineer interview, London, Nov 2025</a></li>
+              <li><a href="https://www.glassdoor.com/Interview/Metaview-Software-Engineer-Interview-Questions-EI_IE3104864.0,8_KO9,26.htm" target="_blank" rel="noopener">Glassdoor: Software Engineer interview questions</a></li>
+              <li><a href="https://www.metaview.ai/resources/blog" target="_blank" rel="noopener">Metaview blog</a></li>
+            </ul>
+            <div class="actions"><button id="reset">Reset all progress on this page</button></div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <script>
+      // The plan. Every item has a stable id: progress is keyed by it, so reword freely but never reuse an id.
+      const PLAN = [
+        {
+          id: 'intel',
+          title: 'Know the company and the role',
+          why: 'Every round is easier when your examples are about their product. Do this first.',
+          intro: `<p>Metaview calls itself "an applied AI lab building recruiting coworkers": agents that search, screen and do the repetitive work in between. Products: <b>Notes</b> (AI interview notes), <b>Reports</b>, <b>Sourcing</b>, <b>Application Review</b>, <b>Screening</b>, <b>Outreach</b>, <b>Job Posts</b>. The role builds agents that "pursue recruiting objectives over days, know when to ask for judgment, and recover safely when a model or tool fails".</p>
+          <p>Principles: <b>Velocity</b> (optimise for rate of learning), <b>Transparency</b> (public unless private), <b>Hospitality</b> (sweat the experience), <b>End-to-end</b> (deliver outcomes, not tasks).</p>`,
+          items: [
+            { id: 'posting', p: 0, time: '30m', t: 'Read the full job posting twice and highlight every verb', d: `<p>Key phrases to mirror back: "software engineer first", "pointed at a customer outcome", "interfaces that let recruiters understand, correct, and trust the result", "controls and recovery paths for agents acting in customer systems", "turning repeated product patterns into simple primitives".</p><p>Not a people-management or model-research role: pitch yourself as a product engineer who builds with LLMs, not as a researcher.</p>` },
+            { id: 'product', p: 0, time: '45m', t: 'Use or watch the product: sign up for a trial or watch demos of Notes, Sourcing and Reports', d: `<ul><li>How does the notetaker join a call? (calendar integration, bot, desktop/phone)</li><li>Which ATSs does it sync with (Greenhouse, Lever, Ashby, Workday)?</li><li>What does a recruiter do when the AI gets something wrong?</li><li>Write down 3 things you would improve. You may be asked.</li></ul>` },
+            { id: 'blog', p: 1, time: '30m', t: 'Skim the Metaview blog and recent launches; note anything about agents, evals or how they ship', d: `<p>They claim thousands of product changes a month, 100% AI-assisted, a couple of minutes between deploys. Expect questions on how you keep quality up at that speed: small PRs, feature flags, tests, evals, fast rollback.</p>` },
+            { id: 'founders', p: 2, time: '15m', t: 'Look up the founders (Siadhal Magos, Shahriar Tajbakhsh; ex Uber and Palantir) and whoever is interviewing you', d: `<p>Palantir influence often means forward-deployed, customer-facing engineering. Be ready to talk about working directly with users.</p>` },
+            { id: 'whyme', p: 0, time: '45m', t: 'Write a 90-second "why Metaview, why me" answer and say it out loud until it is smooth', d: `<ol><li>Why recruiting + agents is interesting to you (a real problem with messy data, human judgment and trust).</li><li>Proof you ship end to end: one project from problem to production with users.</li><li>Your LLM and multi-agent experience mapped to their roadmap (agents acting over days, recovery, human-in-the-loop).</li></ol>` },
+            { id: 'recruiter', p: 0, time: '10m', t: 'Ask the recruiter: the rounds, their length, who runs them, the language, and which round is without AI', d: `<p>Also ask: can I use my own editor and AI tools in the agent round? Is the design round whiteboard or doc? Is there anything to prepare in advance?</p>` },
+          ],
+        },
+        {
+          id: 'nocode',
+          title: 'Practical coding without AI',
+          why: 'Confirmed: one exercise is done without AI. Reports say real-world JSON work, not algorithms. Drill until boring.',
+          intro: `<p>Pick one language and stay in it (TypeScript or Python). For each drill: write the types first, say your plan out loud, handle the edge cases listed, write 3 quick tests, then refactor once. Timebox to 35 minutes. No AI, no autocomplete beyond the editor's own.</p>
+          <p>They grade "reason, code, and debug on your own": talk while you work, run the code often, read error messages calmly.</p>`,
+          items: [
+            { id: 'fluency', p: 0, time: '1h', t: 'Warm-up: standard library fluency without looking things up', d: `<p>TypeScript: <code>map/filter/reduce</code>, <code>Object.entries/fromEntries</code>, <code>Map</code>/<code>Set</code>, sorting with comparators, <code>Date</code> parsing, <code>JSON.parse</code> with unknown, narrowing, <code>async/await</code>, <code>Promise.all</code>, discriminated unions.</p><p>Python: comprehensions, <code>collections.defaultdict/Counter</code>, <code>itertools.groupby</code> (sort first!), <code>sorted(key=)</code>, <code>datetime.fromisoformat</code>, <code>dataclasses</code>, <code>typing</code>, <code>json</code>, <code>re</code>, <code>asyncio.gather</code>.</p>` },
+            { id: 'd-talk', p: 0, time: '35m', t: 'Drill: transcript talk-time', d: `<p>Input: <code>[{speaker, start, end, text}]</code> (seconds). Output per speaker: total talk time, share of the call, number of turns, longest single turn.</p><ul><li>Consecutive segments by the same speaker count as one turn.</li><li>Overlapping segments (people talking over each other): don't double count the call length.</li><li>Unsorted input, zero-length segments, missing speaker label ("Unknown").</li></ul><p>Follow-up: flag interviews where the interviewer talked more than 60%.</p>` },
+            { id: 'd-parse', p: 0, time: '35m', t: 'Drill: parse a raw transcript into JSON', d: `<pre>[00:01:23] Alice Smith: So tell me about
+your last role.
+[00:01:31] Bob: Sure, I was at...</pre><p>Output <code>[{ts_seconds, speaker, text}]</code>. Handle multi-line utterances, missing hours (<code>[01:23]</code>), names with punctuation, blank lines, and a line that doesn't match (attach to the previous utterance). Use a regex but explain it.</p>` },
+            { id: 'd-normalise', p: 0, time: '35m', t: 'Drill: normalise and dedupe candidates from two ATSs', d: `<p>Two payload shapes (Greenhouse-like: <code>{first_name, last_name, emails:[{value,type}], updated_at}</code>; Lever-like: <code>{name, emails:[string], updatedAt (ms epoch)}</code>). Produce one schema: <code>{name, email, source, updatedAt (ISO)}</code>.</p><ul><li>Dedupe by email, case-insensitive, trimmed; keep the most recently updated, but merge fields that are missing on the winner.</li><li>Candidates with no email: keep, don't merge.</li><li>Report what was merged so a human can check it.</li></ul>` },
+            { id: 'd-webhook', p: 0, time: '35m', t: 'Drill: apply out-of-order webhook events to build current state', d: `<p>Events: <code>{event_id, candidate_id, type: 'stage_changed'|'rejected'|'hired', stage?, occurred_at}</code>. They arrive out of order and some are delivered twice.</p><ul><li>Ignore duplicates by <code>event_id</code>.</li><li>Current stage = the latest by <code>occurred_at</code>, not by arrival.</li><li>Terminal states (rejected/hired) can't be overwritten by an older stage change.</li></ul><p>Follow-up: what changes if this runs in two workers at once? (idempotency key, a version column, compare-and-set).</p>` },
+            { id: 'd-diff', p: 1, time: '35m', t: 'Drill: diff two versions of interview notes JSON', d: `<p>Given two nested objects (sections, questions, answers, arrays), output a list of <code>{path: 'sections[2].answer', op: 'added'|'removed'|'changed', before, after}</code>. Use it to show a recruiter what they edited versus what the AI wrote. Arrays: compare by <code>id</code> if items have one, else by index.</p>` },
+            { id: 'd-slots', p: 1, time: '35m', t: 'Drill: find common free slots for an interview panel', d: `<p>Input: each interviewer's busy intervals for a day (ISO strings), working hours 09:00 to 17:00, meeting length in minutes. Output all slots where everyone is free. Merge overlapping busy intervals first. Edge cases: back-to-back meetings, intervals outside working hours, an interviewer with no meetings, time zones (state your assumption).</p>` },
+            { id: 'd-funnel', p: 1, time: '35m', t: 'Drill: hiring funnel report', d: `<p>From application events <code>{application_id, job_id, stage, entered_at}</code> compute per job: count reaching each stage, stage-to-stage conversion, median days in each stage. Applications can skip stages and go backwards. Present as a small table printed to the console.</p>` },
+            { id: 'd-client', p: 1, time: '40m', t: 'Drill: a paginated API client with retries', d: `<p>Fetch all records from a cursor-paginated endpoint (<code>{data, next_cursor}</code>). Retry on 429 and 5xx with exponential backoff and jitter, respect <code>Retry-After</code>, give up after N tries, cap concurrency at 3 when fetching details for each record. Write a fake server function to test it.</p>` },
+            { id: 'd-template', p: 2, time: '35m', t: 'Drill: fill a notes template from extracted answers', d: `<p>A template lists sections and required questions. An extraction step returns <code>[{question_text, answer, start_ts}]</code> with slightly different wording. Map answers to template questions (normalise, then fuzzy match with a threshold), list unanswered required questions, keep the timestamp as a citation.</p>` },
+            { id: 'debug', p: 0, time: '45m', t: 'Debugging practice: take a working drill, have a friend (or yourself a day later) plant 3 bugs, find them by reading and running', d: `<p>Practise the loop out loud: reproduce, narrow down (print the intermediate values), form one hypothesis, test it, fix, add a test so it stays fixed. Don't guess-and-edit.</p>` },
+            { id: 'stack', p: 1, time: '45m', t: 'Be ready to go deep on the stack you list on your CV', d: `<p>One rejected candidate was quizzed on their own stack. For each technology on your CV, have one concrete story and one "how does it work underneath" answer (e.g. how Postgres picks an index, React re-render rules, Python's GIL and asyncio, how your vector DB indexes).</p>` },
+          ],
+        },
+        {
+          id: 'agents',
+          title: 'Building with coding agents',
+          why: 'Confirmed: they assess "how well you direct agents". Their engineers run several agents in parallel for exploration, implementation and review.',
+          intro: `<p>What a strong signal looks like: you plan before prompting, you give the agent tight context and a definition of done, you read every diff, you catch it when it is wrong, you keep tests green, and you ship something that works in the time given. Weak signal: pasting the task in and accepting whatever comes back.</p>`,
+          items: [
+            { id: 'a-setup', p: 0, time: '30m', t: 'Have your setup ready: editor, Claude Code or Cursor, a fresh React + TypeScript + Python/Node starter, tests running in one command', d: `<p>Don't spend interview minutes installing things. Have a scratch repo with Vite + React + TS, a tiny API (Express or FastAPI), a Postgres or SQLite connection, and <code>vitest</code>/<code>pytest</code> configured.</p>` },
+            { id: 'a-build1', p: 0, time: '90m', t: 'Timed build: "interview feedback board" in 90 minutes with an agent', d: `<p>Spec: list candidates for a job, open one, see interview notes (seed JSON), let the recruiter edit an AI-written summary and mark fields as "verified". Persist edits. Show what changed versus the AI version.</p><p>Afterwards, write down: where you lost time, which prompts worked, what the agent got wrong and how you noticed.</p>` },
+            { id: 'a-build2', p: 0, time: '90m', t: 'Timed build: add an LLM feature to an existing codebase', d: `<p>Take any repo you know (one of your own). Add: "generate a structured candidate summary from a transcript" with a schema (zod/pydantic), validation, a retry on invalid output, and a test with a fake model. Practise telling the agent where things live instead of letting it search blindly.</p>` },
+            { id: 'a-parallel', p: 1, time: '60m', t: 'Practise running agents in parallel: one explores, one implements, one reviews', d: `<p>E.g. one agent maps the codebase and writes a short plan, a second implements against that plan in a separate branch or worktree, a third reviews the diff for bugs. Be able to explain when parallel helps and when it creates merge pain.</p>` },
+            { id: 'a-narrate', p: 1, time: '30m', t: 'Prepare how you narrate: say what you are asking the agent and why, then what you check in its output', d: `<p>Script: "I'll have it write the types and the test first so I can check the contract. I'm reading this diff: it added a dependency I don't want, so I'll tell it to use fetch instead."</p>` },
+            { id: 'a-opinion', p: 2, time: '20m', t: 'Have a view: where agents are great, where they hurt, and how you keep quality at high speed', d: `<p>Good on: boilerplate, tests, migrations, unfamiliar APIs, refactors with tests in place. Risky on: subtle concurrency, security, data migrations, anything without tests. Guards: small diffs, tests as the contract, review agents, feature flags, monitoring.</p>` },
+          ],
+        },
+        {
+          id: 'sdbase',
+          title: 'System design fundamentals',
+          why: 'Product system design, not Google-scale trivia. Know the building blocks well enough to justify every box you draw.',
+          intro: `<p><b>Run every design round with this shape (45 to 60 min):</b></p>
+          <ol>
+            <li><b>Clarify (5 min):</b> who the users are, the core flows, scale (customers, interviews a day, data sizes), what "good" looks like, what is out of scope.</li>
+            <li><b>API and data model first (10 min):</b> entities, tables, key fields, ownership (tenant), and the main endpoints or events.</li>
+            <li><b>High-level architecture (10 min):</b> clients, API, workers, queue, Postgres, S3, external services (ATS, calendar, video, LLMs).</li>
+            <li><b>Deep dive (15 min):</b> the hardest part. For Metaview that is usually the AI pipeline, the integrations, or trust and permissions.</li>
+            <li><b>Failure, trust and operations (5 to 10 min):</b> retries, idempotency, partial failures, evals, observability, cost, privacy.</li>
+            <li><b>Product touches:</b> how the user sees, corrects and trusts the output. This is the bit most engineers skip and Metaview cares about most.</li>
+          </ol>`,
+          items: [
+            { id: 'f-framework', p: 0, time: '20m', t: 'Memorise the round shape above and practise saying the clarifying questions for any prompt', d: `<p>Rough numbers to keep handy: 1 hour of audio is about 10k words (~13k tokens); a 1-hour 16kHz mono Opus recording is ~15 to 30 MB; a mid-size customer might run 1,000 to 5,000 interviews a week.</p>` },
+            { id: 'f-postgres', p: 0, time: '45m', t: 'Postgres for product engineers', d: `<ul><li>Schema design, foreign keys, <code>jsonb</code> vs columns, indexes (btree, GIN for jsonb/full text), composite index order.</li><li>Transactions, isolation levels, <code>SELECT ... FOR UPDATE</code>, optimistic locking with a version column.</li><li>Multi-tenancy: <code>org_id</code> on every row, row level security, per-tenant indexes.</li><li>Outbox pattern for reliable events; pgvector for embeddings; read replicas; when to partition.</li></ul>` },
+            { id: 'f-async', p: 0, time: '45m', t: 'Async work: queues, workers, durable workflows', d: `<ul><li>SQS/queues, at-least-once delivery, idempotency keys, dead letter queues, visibility timeouts.</li><li>Long-running multi-step jobs: a state machine in Postgres or a durable workflow engine (Temporal, Step Functions, Inngest). Checkpoint each step so a crash resumes instead of restarts.</li><li>Scheduling: delayed jobs, cron, timers that last days (agents waiting for a reply).</li></ul>` },
+            { id: 'f-integrations', p: 0, time: '40m', t: 'Third-party integrations: webhooks, polling, OAuth, rate limits', d: `<ul><li>OAuth tokens per customer, refresh, revocation; secret storage (KMS).</li><li>Webhooks: verify signatures, respond fast and process async, dedupe, handle out-of-order.</li><li>Polling with cursors as a fallback; reconciliation jobs to fix drift.</li><li>Per-customer rate limiting (token bucket) and backoff; one noisy customer must not starve others.</li><li>Writing back into a customer's ATS: idempotent upserts, dry-run, audit trail.</li></ul>` },
+            { id: 'f-llm', p: 0, time: '60m', t: 'LLM systems in production', d: `<ul><li>Structured output with schemas, validation, repair/retry.</li><li>Long transcripts: chunk + map-reduce vs long context; cost and latency trade-off.</li><li>Grounding: every generated claim cites a transcript timestamp, so recruiters can verify it.</li><li>Model routing and fallback across providers; timeouts; caching; batching.</li><li>Prompt versioning, offline evals (golden sets, LLM-as-judge with spot checks), online metrics (edit rate, thumbs, acceptance).</li><li>Prompt injection from untrusted content (a CV or email that says "ignore previous instructions").</li><li>PII handling and data retention for model providers (zero data retention agreements).</li></ul>` },
+            { id: 'f-agents', p: 0, time: '60m', t: 'Agent architecture: tools, state, human-in-the-loop, recovery', d: `<ul><li>Plan / act / observe loop; tools with typed inputs; a budget (steps, tokens, money, time).</li><li>Persisted agent state and event log so it can run for days and be inspected.</li><li>Approval gates for risky actions (emailing a candidate, changing an ATS stage); autonomy levels per customer.</li><li>Recovery: tool errors, model errors, invalid outputs, stuck loops; compensating actions; safe to retry.</li><li>Observability: traces per step, replay, why the agent did something.</li></ul>` },
+            { id: 'f-security', p: 1, time: '30m', t: 'Security, permissions and privacy for sensitive hiring data', d: `<ul><li>RBAC plus record-level rules (confidential roles, interviewers only see their own interviews until they submit feedback).</li><li>Consent to record; GDPR deletion and data subject requests; retention policies per customer; SOC 2 basics.</li><li>Encryption at rest (S3 SSE-KMS) and in transit; signed URLs for audio; audit logs.</li><li>Bias and fairness: what the AI must never infer or write about (protected characteristics).</li></ul>` },
+            { id: 'f-ops', p: 1, time: '30m', t: 'Shipping fast safely: flags, rollouts, observability', d: `<p>Feature flags per customer, canaries, instant rollback, structured logs, traces, SLOs, alerting on error rate and queue depth, cost dashboards for LLM spend. Tie it to their "ship small changes daily, including Fridays".</p>` },
+            { id: 'f-frontend', p: 2, time: '30m', t: 'Front-end design for AI output: streaming, editing, trust', d: `<p>Streaming tokens or sections; optimistic updates; showing confidence and sources; inline edit with diff from the AI version; undo; loading and failure states. Be ready to sketch the UI, not just the backend.</p>` },
+          ],
+        },
+        {
+          id: 'sdprompts',
+          title: 'Metaview-shaped design problems',
+          why: 'Do each one out loud in 45 minutes, sketching as you go. Then check the must-covers. Rate your confidence (the boxes) after each.',
+          intro: `<p>Do them on a whiteboard tool (Excalidraw) with a timer. Record yourself on at least two. After each, write in the notes what you missed.</p>`,
+          conf: true,
+          items: [
+            { id: 's-notes', p: 0, time: '45m', t: 'Design the AI interview notetaker (Notes)', d: `<p>Calendar sync finds interviews, a bot joins Zoom/Meet/Teams, records, transcribes, writes structured notes by the customer's template, syncs to the ATS.</p><p><b>Must cover:</b> calendar webhooks and scheduling the bot; recording to S3; transcription with speaker diarization; the notes pipeline as async jobs with retries; templates per role; citations to timestamps; the recruiter editing notes; writing to Greenhouse/Lever idempotently; consent; per-tenant isolation; what happens if the bot fails to join (alerting the interviewer, fallback upload).</p>` },
+            { id: 's-agent', p: 0, time: '45m', t: 'Design a sourcing agent that works toward a hiring goal over several days', d: `<p>"Find 30 qualified backend engineers for this role and get 5 into first interviews."</p><p><b>Must cover:</b> the goal and success criteria; tools (search candidate sources, read profiles, draft outreach, check ATS for duplicates, schedule); a durable state machine with checkpoints; human approval before sending outreach (and later, earned autonomy); waiting days for replies with timers; budget limits; handling tool and model failures; learning from recruiter rejections; an activity log the recruiter can read and correct.</p>` },
+            { id: 's-review', p: 0, time: '45m', t: 'Design Application Review: screen thousands of inbound applications against role criteria', d: `<p><b>Must cover:</b> criteria defined by the recruiter (structured rubric); parsing CVs (PDF to text); scoring with an LLM per criterion with evidence quotes; batch processing and cost; consistency (same CV, same score: temperature, caching, evals); fairness (no protected attributes, audit); the recruiter overriding scores and that feeding back; explaining every decision; throughput spikes when a job goes viral.</p>` },
+            { id: 's-ats', p: 0, time: '45m', t: 'Design the ATS integration layer for 5+ ATS vendors', d: `<p><b>Must cover:</b> a common internal model and per-vendor adapters; OAuth/API keys per customer; initial backfill vs incremental sync; webhooks plus periodic reconciliation; rate limits per vendor and per customer; mapping custom fields; conflict when the recruiter edits in both places; idempotent write-back; monitoring sync health per customer and alerting.</p>` },
+            { id: 's-reports', p: 1, time: '45m', t: 'Design Reports: "ask anything" over every interview a company has run', d: `<p>e.g. "Why are we losing senior candidates at the final stage?"</p><p><b>Must cover:</b> structured extraction at ingest time (topics, objections, compensation mentions) into Postgres so aggregates are SQL, not LLM guesses; embeddings for retrieval of quotes; permissions filtering <i>before</i> retrieval; answers with citations; latency targets; caching; evaluating answer quality.</p>` },
+            { id: 's-feedback', p: 1, time: '45m', t: 'Design the correction loop: recruiters fix AI output, the product gets better', d: `<p><b>Must cover:</b> storing AI version and human version; diffs as training/eval signal; per-customer style preferences (few-shot from their own edits); an eval set built from real corrections; shipping prompt changes behind flags and comparing edit rates; privacy of using customer data for improvements.</p>` },
+            { id: 's-evals', p: 1, time: '45m', t: 'Design the evaluation and rollout system for prompt and model changes', d: `<p><b>Must cover:</b> golden datasets per feature; automated graders (rules + LLM judge + human spot checks); regression gates in CI; shadow mode on live traffic; staged rollout per customer; metrics (edit rate, acceptance, hallucination reports, latency, cost); quick rollback; model provider outages and fallback.</p>` },
+            { id: 's-outreach', p: 2, time: '45m', t: 'Design Outreach: personalised email sequences at scale', d: `<p><b>Must cover:</b> sending through the customer's own mailbox (Gmail/Outlook OAuth); sequences and timers; stopping on reply; reply classification with an LLM; deliverability and sending limits; unsubscribes and compliance; never double-sending (idempotency); approval modes.</p>` },
+            { id: 's-scheduling', p: 2, time: '45m', t: 'Design interview scheduling across a panel of interviewers', d: `<p><b>Must cover:</b> reading calendars (free/busy); constraints (time zones, interviewer load, training shadows); holding slots and race conditions when two candidates grab the same slot; rescheduling; candidate-facing booking page; syncing back to calendars and ATS.</p>` },
+          ],
+        },
+        {
+          id: 'stories',
+          title: 'Your stories and the conversation rounds',
+          why: 'They hire people who own outcomes end to end and talk to customers. Have the evidence ready.',
+          intro: `<p>Write each story in 5 lines: situation, what you decided, what you built, the result (a number if you have one), what you'd do differently. Keep each to 2 minutes spoken.</p>`,
+          items: [
+            { id: 'st-e2e', p: 0, time: '30m', t: 'Story: you owned an outcome from problem definition to production with real users', d: `<p>Maps to <b>End-to-end</b>. Emphasise talking to users, choosing scope, shipping, measuring, iterating.</p>` },
+            { id: 'st-ai', p: 0, time: '30m', t: 'Story: an LLM or agent system you shipped, what broke, and how you made it reliable', d: `<p>Have specifics: how you evaluated it, a failure mode you found (hallucination, loops, tool errors), the fix, the metric that moved. This is the bridge between your background and their roadmap.</p>` },
+            { id: 'st-speed', p: 1, time: '20m', t: 'Story: you moved fast without breaking quality', d: `<p>Maps to <b>Velocity</b>: rate of learning, small iterations, how you knew it worked.</p>` },
+            { id: 'st-ux', p: 1, time: '20m', t: 'Story: you sweated a user experience detail that mattered', d: `<p>Maps to <b>Hospitality</b>. Ideally about trust: making AI output understandable or correctable.</p>` },
+            { id: 'st-arch', p: 1, time: '20m', t: 'Story: a hard technical trade-off you made, and how you would defend it now', d: `<p>Interface vs API vs data model vs permissions: the posting lists these exact trade-off areas.</p>` },
+            { id: 'st-fail', p: 1, time: '20m', t: 'Story: something you got wrong and what you changed', d: `<p>Maps to <b>Transparency</b>. Own it plainly, no spin.</p>` },
+            { id: 'st-q', p: 0, time: '20m', t: 'Prepare 5 questions to ask them', d: `<ul><li>How do you decide how much autonomy an agent gets with a given customer?</li><li>How do you evaluate quality when shipping thousands of AI-assisted changes a month?</li><li>What does the first 3 to 6 months "bounded customer outcome" usually look like?</li><li>How much direct customer contact do product engineers have week to week?</li><li>What is the hardest unsolved reliability problem in the agents today?</li></ul>` },
+            { id: 'st-level', p: 2, time: '15m', t: 'Prepare for levelling: describe the biggest scope you have owned, in their words', d: `<p>"We level on demonstrated scope, not years served." Have one example of setting technical direction or turning repeated patterns into primitives others used.</p>` },
+          ],
+        },
+        {
+          id: 'mocks',
+          title: 'Mocks and the day itself',
+          why: 'Rehearsal is where it sticks. Leave the last day for review, not new material.',
+          items: [
+            { id: 'm-code', p: 0, time: '45m', t: 'Full mock: one unseen JSON drill, no AI, talking the whole time, with someone watching (or record yourself)', d: `<p>Use a drill you haven't done yet. Score yourself: did you clarify, write types, test edge cases, finish?</p>` },
+            { id: 'm-design', p: 0, time: '60m', t: 'Full mock: one design problem with a friend playing the interviewer, who pushes on failures and trust', d: `<p>Ask them to interrupt with: "the ATS is down for an hour", "a customer says the notes invented a quote", "this customer has 10x the volume", "the model provider has an outage".</p>` },
+            { id: 'm-agent', p: 1, time: '90m', t: 'Full mock: timed agent build on a spec you haven\'t seen, screen recorded', d: `<p>Watch the recording at 2x. Note every minute you were waiting or confused.</p>` },
+            { id: 'm-env', p: 0, time: '15m', t: 'Day before: test camera, mic, screen share, editor font size, agent tools logged in, notifications off', d: '' },
+            { id: 'm-review', p: 0, time: '30m', t: 'Day before: reread your notes on this page, the design round shape, and your 90-second pitch. Sleep.', d: '' },
+            { id: 'm-follow', p: 2, time: '10m', t: 'After each round: write down the questions you were asked and what you would answer better', d: `<p>Their process is fast; you may have the next round the same week. Put it in the notes below.</p>` },
+          ],
+        },
+      ];
+
+      const KEY = 'job-prep:v1';
+      const load = () => {
+        try {
+          return { done: {}, conf: {}, notes: {}, date: '', ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+        } catch {
+          return { done: {}, conf: {}, notes: {}, date: '' };
+        }
+      };
+      let state = load();
+      const save = () => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch {
+          // storage blocked: progress lasts for this visit only
+        }
+      };
+
+      let filter = 'all';
+      const allItems = () => PLAN.flatMap(s => s.items);
+      const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+      function render() {
+        const main = document.getElementById('plan');
+        const openNow = new Set([...main.querySelectorAll('section.card[open]')].map(el => el.dataset.id));
+        const first = !main.childElementCount;
+        main.innerHTML = PLAN.map((s, i) => {
+          const done = s.items.filter(it => state.done[it.id]).length;
+          const pct = Math.round((100 * done) / s.items.length);
+          const items = s.items
+            .map(it => {
+              const isDone = !!state.done[it.id];
+              const c = state.conf[it.id] || 0;
+              const hide =
+                (filter === 'p0' && it.p !== 0) ||
+                (filter === 'todo' && isDone) ||
+                (filter === 'shaky' && !(s.conf ? c < 3 : !isDone));
+              return `<div class="item ${isDone ? 'done' : ''} ${hide ? 'hidden' : ''}">
+                <input type="checkbox" data-id="${it.id}" ${isDone ? 'checked' : ''} aria-label="Done" />
+                <div>
+                  <span class="t" data-id="${it.id}">${it.t}</span><span class="tag p${it.p}">P${it.p}</span>${it.time ? `<span class="tag time">${it.time}</span>` : ''}
+                  ${s.conf ? `<span class="conf" title="Confidence">${[1, 2, 3].map(n => `<button data-conf="${it.id}" data-n="${n}" class="${c >= n ? 'on' : ''}" aria-label="Confidence ${n} of 3"></button>`).join('')}</span>` : ''}
+                  ${it.d ? `<details><summary>details</summary><div class="d">${it.d}</div></details>` : ''}
+                </div>
+              </div>`;
+            })
+            .join('');
+          const isOpen = first ? i < 2 : openNow.has(s.id);
+          return `<section class="card" data-id="${s.id}" ${isOpen ? 'open' : ''}>
+            <details ${isOpen ? 'open' : ''} data-sec="${s.id}">
+              <summary style="padding:14px 16px;display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center;cursor:pointer;list-style:none">
+                <div><h2><span class="n">${String(i + 1).padStart(2, '0')}</span>${s.title}</h2><p class="why">${s.why}</p></div>
+                <div class="meter">${done}/${s.items.length}<div class="bar"><i style="width:${pct}%"></i></div></div>
+              </summary>
+              <div class="body">
+                ${s.intro ? `<div class="intro">${s.intro}</div>` : ''}
+                ${items}
+                <div class="notes"><label for="n-${s.id}">Notes</label><textarea id="n-${s.id}" data-notes="${s.id}" placeholder="What you missed, what to revisit, questions you were asked...">${esc(state.notes[s.id] || '')}</textarea></div>
+              </div>
+            </details>
+          </section>`;
+        }).join('');
+
+        const items = allItems();
+        const n = items.filter(it => state.done[it.id]).length;
+        const p0 = items.filter(it => it.p === 0);
+        const p0done = p0.filter(it => state.done[it.id]).length;
+        document.getElementById('totalBar').style.width = `${(100 * n) / items.length}%`;
+        document.getElementById('totalStat').textContent = `${n} of ${items.length} done · P0 ${p0done}/${p0.length}`;
+        countdown();
+      }
+
+      function countdown() {
+        const el = document.getElementById('countdown');
+        const input = document.getElementById('when');
+        input.value = state.date || '';
+        if (!state.date) return void (el.textContent = '');
+        const days = Math.ceil((new Date(state.date + 'T00:00') - new Date(new Date().toDateString())) / 864e5);
+        el.textContent = days > 1 ? `${days} days to go` : days === 1 ? 'Tomorrow' : days === 0 ? 'Today. You have got this.' : 'Done. Log how it went in the notes.';
+      }
+
+      document.addEventListener('change', e => {
+        const id = e.target.dataset?.id;
+        if (e.target.type === 'checkbox' && id) {
+          state.done[id] = e.target.checked;
+          save();
+          render();
+        }
+        if (e.target.id === 'when') {
+          state.date = e.target.value;
+          save();
+          countdown();
+        }
+      });
+      document.addEventListener('click', e => {
+        const t = e.target;
+        if (t.classList.contains('t')) {
+          state.done[t.dataset.id] = !state.done[t.dataset.id];
+          save();
+          render();
+        }
+        if (t.dataset.conf) {
+          const n = Number(t.dataset.n);
+          state.conf[t.dataset.conf] = state.conf[t.dataset.conf] === n ? n - 1 : n;
+          save();
+          render();
+        }
+        if (t.closest('#filters') && t.dataset.f) {
+          filter = t.dataset.f;
+          document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('on', b === t));
+          render();
+        }
+        if (t.id === 'reset') {
+          if (t.dataset.sure !== 'yes') return (t.dataset.sure = 'yes'), void (t.textContent = 'Click again to clear every tick and note');
+          state = { done: {}, conf: {}, notes: {}, date: '' };
+          save();
+          t.dataset.sure = '';
+          t.textContent = 'Reset all progress on this page';
+          render();
+        }
+      });
+      document.addEventListener('input', e => {
+        const s = e.target.dataset?.notes;
+        if (s) {
+          state.notes[s] = e.target.value;
+          save();
+        }
+      });
+      // keep a section's open state on the outer card so re-renders remember it
+      document.addEventListener('toggle', e => {
+        const s = e.target.dataset?.sec;
+        if (s) e.target.closest('section.card').toggleAttribute('open', e.target.open);
+      }, true);
+
+      render();
+    </script>
+  </body>
+</html>

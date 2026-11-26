@@ -9,6 +9,7 @@ import './chess';
 import './math';
 import './ml';
 import './trading';
+import './jobprep';
 import './theme';
 import './filesystem';
 import './nano';
