@@ -17,6 +17,7 @@ const portfolioCommands = [
   ['ml', 'Open my machine learning trainer'],
   ['trading', 'Open my options day trading trainer'],
   ['job-prep', 'Open my interview prep tracker'],
+  ['system-design', 'Open my system design trainer'],
   ['theme', 'Switch terminal color theme'],
 ];
 

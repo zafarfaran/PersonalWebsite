@@ -10,6 +10,7 @@ import './math';
 import './ml';
 import './trading';
 import './jobprep';
+import './sysdesign';
 import './theme';
 import './filesystem';
 import './nano';

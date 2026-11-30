@@ -9,7 +9,10 @@
 // that carries the user's id, and the policies only let that role see rows with that id.
 import { sql } from 'bun'
 
-const APPS = new Set(['chess', 'math', 'ml', 'trading', 'jobprep'])
+const APPS = new Set(['chess', 'math', 'ml', 'trading', 'jobprep', 'sysdesign'])
+// Apps that also keep files (diagrams) per user, too big to live inside the progress document.
+const FILE_APPS = new Set(['sysdesign'])
+const MAX_FILE = 3 * 1024 * 1024
 const ORIGINS = new Set((Bun.env.ALLOWED_ORIGINS ?? 'https://faranz.com,https://www.faranz.com').split(',').map(o => o.trim()))
 const CLIENT_ID = Bun.env.GOOGLE_CLIENT_ID ?? ''
 const SESSION_DAYS = 90
@@ -40,13 +43,23 @@ await sql.unsafe(`
     updated_at timestamptz not null default now(),
     primary key (user_id, app)
   );
+  create table if not exists files (
+    user_id uuid not null references users(id) on delete cascade,
+    app text not null,
+    key text not null,
+    data jsonb not null,
+    size integer not null,
+    updated_at timestamptz not null default now(),
+    primary key (user_id, app, key)
+  );
 
   do $$ begin
     if not exists (select from pg_roles where rolname = 'app_user') then create role app_user nologin; end if;
   end $$;
-  revoke all on users, sessions, progress from app_user;
+  revoke all on users, sessions, progress, files from app_user;
   grant select on users to app_user;
   grant select, insert, update, delete on progress to app_user;
+  grant select, insert, update, delete on files to app_user;
 
   alter table users enable row level security;
   alter table users force row level security;
@@ -54,12 +67,18 @@ await sql.unsafe(`
   alter table sessions force row level security;
   alter table progress enable row level security;
   alter table progress force row level security;
+  alter table files enable row level security;
+  alter table files force row level security;
 
   drop policy if exists users_self on users;
   create policy users_self on users for select to app_user
     using (id = current_setting('app.user_id', true)::uuid);
   drop policy if exists progress_owner on progress;
   create policy progress_owner on progress for all to app_user
+    using (user_id = current_setting('app.user_id', true)::uuid)
+    with check (user_id = current_setting('app.user_id', true)::uuid);
+  drop policy if exists files_owner on files;
+  create policy files_owner on files for all to app_user
     using (user_id = current_setting('app.user_id', true)::uuid)
     with check (user_id = current_setting('app.user_id', true)::uuid);
 `)
@@ -157,6 +176,36 @@ async function handle(req: Request, url: URL): Promise<Response> {
         else await tx`update progress set data = ${doc}::jsonb, version = version + 1, updated_at = now() where app = ${app}`
         return json({ version: base + 1 })
       })
+    }
+  }
+
+  // files: GET /files/<app> lists them, GET/PUT/DELETE /files/<app>/<key> reads, saves or removes one
+  const file = path.match(/^\/files\/([a-z]+)(?:\/([a-z0-9-]{1,120}))?$/)
+  if (file && FILE_APPS.has(file[1])) {
+    const [, fapp, key] = file
+    if (!key && req.method === 'GET') {
+      const rows = await asUser(userId, tx => tx`select key, size, updated_at from files where app = ${fapp} order by updated_at desc`)
+      return json({ files: rows.map((r: { key: string; size: number; updated_at: Date }) => ({ key: r.key, size: r.size, updatedAt: r.updated_at })) })
+    }
+    if (key && req.method === 'GET') {
+      const [row] = await asUser(userId, tx => tx`select data, updated_at from files where app = ${fapp} and key = ${key}`)
+      return row ? json({ data: parse(row.data), updatedAt: row.updated_at }) : json({ error: 'Not found.' }, 404)
+    }
+    if (key && req.method === 'PUT') {
+      const text = await req.text()
+      if (text.length > MAX_FILE) return json({ error: 'That file is too big to save (3 MB at most).' }, 413)
+      const body = JSON.parse(text) as { data?: unknown }
+      if (!body.data || typeof body.data !== 'object') return json({ error: 'Nothing to save.' }, 400)
+      const doc = JSON.stringify(body.data)
+      const [row] = await asUser(userId, tx => tx`
+        insert into files (user_id, app, key, data, size) values (${userId}, ${fapp}, ${key}, ${doc}::jsonb, ${doc.length})
+        on conflict (user_id, app, key) do update set data = excluded.data, size = excluded.size, updated_at = now()
+        returning updated_at`)
+      return json({ updatedAt: row.updated_at })
+    }
+    if (key && req.method === 'DELETE') {
+      await asUser(userId, tx => tx`delete from files where app = ${fapp} and key = ${key}`)
+      return json({ ok: true })
     }
   }
 
