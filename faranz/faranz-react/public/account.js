@@ -162,16 +162,16 @@
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `<style>
-    :host { position: fixed; right: 12px; bottom: 12px; z-index: 1000; font: 12px/1.4 'JetBrains Mono', ui-monospace, monospace; color: #d7dae0; }
-    .pill, .panel { background: #14161b; border: 1px solid #2c313a; border-radius: 8px; }
+    :host { position: fixed; right: 12px; bottom: 12px; z-index: 1000; font: 12px/1.4 var(--ui, 'JetBrains Mono', ui-monospace, monospace); color: var(--text, #d7dae0); }
+    .pill, .panel { background: var(--surface, var(--panel, #14161b)); border: 1px solid var(--line, var(--border, #2c313a)); border-radius: 8px; }
     .pill { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; color: inherit; font: inherit; }
-    .pill:hover { border-color: #4b5563; }
+    .pill:hover { border-color: var(--muted, #4b5563); }
     .pill img { width: 18px; height: 18px; border-radius: 50%; }
-    .dim { color: #8b93a1; }
+    .dim { color: var(--muted, var(--dim, #8b93a1)); }
     .panel { position: absolute; right: 0; bottom: 40px; width: 250px; padding: 12px; display: grid; gap: 10px; }
     .panel p { margin: 0; }
-    button.link { background: none; border: 0; padding: 0; color: #7cc4ff; font: inherit; cursor: pointer; text-align: left; }
-    button.link.danger { color: #f38b8b; }
+    button.link { background: none; border: 0; padding: 0; color: var(--accent, #7cc4ff); font: inherit; cursor: pointer; text-align: left; }
+    button.link.danger { color: var(--bad, var(--red, #f38b8b)); }
   </style><div id="box"></div>`
   const box = root.getElementById('box')
   let open = false
@@ -192,7 +192,7 @@
              <button class="link" id="out">Sign out</button>
              <button class="link danger" id="forget">Delete my account and saved progress</button>`
           : `<p>Sign in to save your progress and pick it up on another device.</p><div id="google"></div>
-             <p class="dim">Without an account, progress stays in this browser only. <a href="/privacy.html" target="_blank" style="color:#7cc4ff">Privacy</a></p>`
+             <p class="dim">Without an account, progress stays in this browser only. <a href="/privacy.html" target="_blank" style="color:var(--accent, #7cc4ff)">Privacy</a></p>`
       }</div>` : ''}
       <button class="pill" id="pill">${user?.picture ? '<img alt="" referrerpolicy="no-referrer">' : ''}<span>${user ? '' : 'Sign in to save progress'}</span><span class="dim" id="status"></span></button>`
     if (user) {

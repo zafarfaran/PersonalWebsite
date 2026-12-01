@@ -102,9 +102,9 @@ input:focus, textarea:focus, select:focus { border-color: var(--muted); outline:
 .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
 .chip { font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; color: var(--muted); white-space: nowrap; }
 .chip.tag:hover { color: var(--text); text-decoration: none; }
-.lvl-core { color: var(--good); border-color: #4a4b1f; }
-.lvl-medium { color: var(--accent); border-color: #5c4a1c; }
-.lvl-hard { color: var(--bad); border-color: #5c2a22; }
+.lvl-core { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, var(--line)); }
+.lvl-medium { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.lvl-hard { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
 
 /* question */
 .prompt { background: var(--raised); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 14px 18px; margin-bottom: 16px; }
@@ -126,7 +126,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--muted); outline:
 
 .sections { display: grid; gap: 6px; }
 .sec { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
-.sec.open { border-color: #4a4433; }
+.sec.open { border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); }
 .sechead { width: 100%; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 8px 12px; text-align: left; color: var(--text); }
 .sechead .n { color: var(--muted); font-size: 12px; }
 .sec:not(.open) .sechead { color: var(--muted); }
@@ -139,7 +139,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--muted); outline:
 .notes { width: 100%; min-height: 160px; resize: vertical; line-height: 1.55; }
 .links ul { margin: 0 0 10px; padding-left: 18px; }
 
-.board { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #121212; }
+.board { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
 .board.loading { padding: 40px; text-align: center; }
 .boardbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--raised); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .canvas { height: 72vh; min-height: 420px; }

@@ -1,12 +1,32 @@
 // The Excalidraw board for one question. Loaded only when a board is opened: Excalidraw is large.
 import { Excalidraw, MainMenu } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
+import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { useEffect, useRef, useState } from 'react'
 import { exportFile, loadDiagram, onSync, saveDiagram, signedIn, type Scene, type SyncState } from '../diagrams'
 
 type Elements = readonly { version: number; isDeleted?: boolean }[]
 
 const versionOf = (els: Elements) => els.reduce((n, e) => n + e.version, 0)
+
+// /theme.js sets <html data-scheme> and fires 'faranz-theme' when the site theme changes
+type Scheme = 'light' | 'dark'
+const currentScheme = (): Scheme => (document.documentElement.dataset.scheme === 'light' ? 'light' : 'dark')
+const CANVAS: Record<Scheme, string> = { light: '#ffffff', dark: '#121212' }
+
+// a board left on one theme's default canvas follows the theme; a colour the user picked is kept
+const canvasFor = (saved: string | undefined, scheme: Scheme) =>
+  !saved || Object.values(CANVAS).includes(saved) ? CANVAS[scheme] : saved
+
+function useScheme() {
+  const [scheme, setScheme] = useState(currentScheme)
+  useEffect(() => {
+    const on = () => setScheme(currentScheme())
+    window.addEventListener('faranz-theme', on)
+    return () => window.removeEventListener('faranz-theme', on)
+  }, [])
+  return scheme
+}
 
 export default function Board({ id, title }: { id: string; title: string }) {
   const [scene, setScene] = useState<Scene | null | undefined>(undefined)
@@ -15,6 +35,15 @@ export default function Board({ id, title }: { id: string; title: string }) {
   const last = useRef<number | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>()
   const latest = useRef<Scene | null>(null)
+  const scheme = useScheme()
+  const api = useRef<ExcalidrawImperativeAPI | null>(null)
+
+  useEffect(() => {
+    const a = api.current
+    if (!a) return
+    const bg = canvasFor(a.getAppState().viewBackgroundColor, scheme)
+    if (bg !== a.getAppState().viewBackgroundColor) a.updateScene({ appState: { viewBackgroundColor: bg } })
+  }, [scheme])
 
   useEffect(() => {
     let live = true
@@ -72,12 +101,13 @@ export default function Board({ id, title }: { id: string; title: string }) {
       </div>
       <div className="canvas">
         <Excalidraw
-          theme="dark"
+          theme={scheme}
+          excalidrawAPI={a => (api.current = a)}
           name={title}
           initialData={{
             elements: (scene?.elements ?? []) as never,
             files: (scene?.files ?? {}) as never,
-            appState: { viewBackgroundColor: scene?.appState?.viewBackgroundColor ?? '#121212' },
+            appState: { viewBackgroundColor: canvasFor(scene?.appState?.viewBackgroundColor, scheme) },
             scrollToContent: true,
           }}
           UIOptions={{ canvasActions: { toggleTheme: false } }}
